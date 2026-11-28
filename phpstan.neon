@@ -8,11 +8,44 @@ parameters:
         - tests
         - routes
 
-    # Nível de rigor (0 a 9). Vamos começar no 5, que é o "sweet spot" para Laravel.
     level: 5
 
-    # Ignorar arquivos de cache ou vendor
     excludePaths:
         - storage/*
         - vendor/*
         - bootstrap/cache/*
+
+    # ✅ Recomendado pelo próprio Larastan para projetos Laravel
+    treatPhpDocTypesAsCertain: false
+
+    # ✅ Falsos positivos específicos do Pest + Eloquent magic
+    ignoreErrors:
+        # Pest: métodos injetados via traits (actingAs, get, post, mock, travelTo, etc.)
+        -
+            message: '#Call to an undefined method PHPUnit\\Framework\\TestCase::#'
+            path: tests
+
+        # Pest: propriedades dinâmicas criadas no beforeEach ($this->congregacao, etc.)
+        -
+            message: '#Access to an undefined property PHPUnit\\Framework\\TestCase::\$#'
+            path: tests
+
+        # Eloquent: atributos mágicos (id, email, user_id, etc.) sem @property nos Models
+        -
+            message: '#Access to an undefined property Illuminate\\Database\\Eloquent\\Model::\$#'
+            path: tests
+
+        # Eloquent: atributos mágicos do Audit (owen-it/laravel-auditing)
+        -
+            message: '#Access to an undefined property OwenIt\\Auditing\\Models\\Audit::\$#'
+            path: tests
+
+        # Pest: inferência de tipo em actingAs() com factory genérica
+        -
+            message: '#Parameter \#\d+ \$user of function Pest\\Laravel\\actingAs expects#'
+            path: tests
+
+        # Pest: $this em closure global (tests/Pest.php)
+        -
+            message: '#Undefined variable: \$this#'
+            path: tests/Pest.php

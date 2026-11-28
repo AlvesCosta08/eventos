@@ -2,17 +2,20 @@
 
 namespace App\Resolvers;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
 use OwenIt\Auditing\Contracts\UserResolver as UserResolverContract;
 
 class UserResolver implements UserResolverContract
 {
     /**
-     * Resolve o ID do usuário autenticado.
+     * Resolve o usuário autenticado para auditoria.
+     *
+     * Retorna o modelo do usuário (Authenticatable) ou null
+     * se não houver sessão ativa no guard 'web'.
      */
-    public static function resolve()
+    public static function resolve(): ?Authenticatable
     {
-        // Força o uso do guard 'web' e verifica se está autenticado
-        return Auth::guard('web')->check() ? Auth::guard('web')->id() : null;
+        return Auth::guard('web')->user();
     }
 }

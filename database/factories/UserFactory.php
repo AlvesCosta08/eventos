@@ -35,7 +35,8 @@ class UserFactory extends Factory
     {
         return $this->state(fn () => [
             'role' => UserRole::LiderCongregacao,
-            'congregacao_id' => $congregacao?->id ?? Congregacao::factory(),
+            // ✅ CORRIGIDO: ternário explícito para evitar confusão do Larastan
+            'congregacao_id' => $congregacao ? $congregacao->id : Congregacao::factory(),
         ]);
     }
 

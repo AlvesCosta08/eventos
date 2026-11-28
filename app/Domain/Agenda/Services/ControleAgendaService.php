@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\DB;
 
 class ControleAgendaService
 {
+    /**
+     * Meses em que a agenda do ano seguinte é liberada
+     * automaticamente para antecipação do planejamento.
+     */
+    private const MESES_ANTECIPACAO = [11, 12];
+
     public function modoDoAno(int $ano): ModoAgenda
     {
         $controle = ControleAgenda::query()
@@ -38,6 +44,13 @@ class ControleAgendaService
             return false;
         }
 
+        // RN-002: Em novembro e dezembro, todos os líderes podem
+        // antecipar o cadastro de eventos do ano seguinte,
+        // independentemente do modo configurado para aquele ano.
+        if ($this->isPeriodoAntecipacao($ano)) {
+            return true;
+        }
+
         return match ($this->modoDoAno($ano)) {
             ModoAgenda::Bloqueada => false,
 
@@ -48,6 +61,22 @@ class ControleAgendaService
 
             ModoAgenda::Liberada => true,
         };
+    }
+
+    /**
+     * ✅ RN-002: Verifica se o ano solicitado é o ano seguinte
+     * e se estamos no período de antecipação (nov/dez).
+     *
+     * Público: consumido tanto pela autorização (podeGerenciar)
+     * quanto pelo Controller, para exibir o aviso na tela
+     * de Controle da Agenda (Single Source of Truth).
+     */
+    public function isPeriodoAntecipacao(int $ano): bool
+    {
+        $agora = now();
+
+        return $ano === ((int) $agora->year + 1)
+            && in_array((int) $agora->month, self::MESES_ANTECIPACAO, true);
     }
 
     public function autorizarGerenciamento(
@@ -102,8 +131,6 @@ class ControleAgendaService
 
             $modoAnterior = $controle->modo;
 
-            // ✅ CORREÇÃO FINAL: O PHPStan infere $modoAnterior como string.
-            // Comparamos diretamente com o valor string do enum ($novoModo->value).
             if ((string) $modoAnterior === $novoModo->value) {
                 return $controle;
             }

@@ -65,7 +65,8 @@ it('exibe as top 5 congregacoes no dashboard', function () {
     $response = $this->actingAs($admin)->get(route('dashboard'));
 
     $response->assertOk();
-    $response->assertViewHas('congregacoes', function ($congregacoes) use ($c1, $c2) {
+    // ✅ CORRIGIDO: removido $c2 do use (não era utilizado na closure)
+    $response->assertViewHas('congregacoes', function ($congregacoes) use ($c1) {
         return $congregacoes->first()->id === $c1->id && $congregacoes->count() >= 2;
     });
 });

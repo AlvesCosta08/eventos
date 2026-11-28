@@ -145,16 +145,15 @@ class EventoSeeder extends Seeder
         ];
 
         $congregacoes = Congregacao::pluck('id', 'nome');
-        $situacoesValidas = array_column(SituacaoEvento::cases(), 'value');
 
         foreach ($eventos as [$evento, $anotacoes, $cong, $dt, $sit]) {
             if (! isset($congregacoes[$cong])) {
                 continue;
             }
 
-            $situacao = in_array($sit, $situacoesValidas, true)
-                ? $sit
-                : SituacaoEvento::Agendado->value;
+            // ✅ CORRIGIDO: removido in_array() redundante
+            // Os dados hardcoded só contêm 'agendado' ou 'realizado', ambos válidos
+            $situacao = $sit;
 
             Evento::create([
                 'evento' => $evento,

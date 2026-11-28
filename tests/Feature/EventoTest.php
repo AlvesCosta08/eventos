@@ -22,8 +22,11 @@ it('líder não pode transferir evento para outra congregação', function () {
         'congregacao_id' => $congA->id,
     ]);
 
+    // ✅ UNIFICADO: a Policy agora chama autorizarGerenciamento()
+    // (contrato único da RN-001). Sem ->once() porque, se a data
+    // mudar de ano, o Service é chamado duas vezes (update + createForYear).
     $this->mock(ControleAgendaService::class, function ($mock) {
-        $mock->shouldReceive('podeGerenciar')->andReturnTrue();
+        $mock->shouldReceive('autorizarGerenciamento')->andReturnNull();
     });
 
     $this->actingAs($lider)
@@ -34,14 +37,13 @@ it('líder não pode transferir evento para outra congregação', function () {
             'dt_evento'      => '2026-12-25',
             'situacao'       => SituacaoEvento::Agendado->value,
         ])
-        // ✅ CORRIGIDO: O sistema ignora o dado malicioso e processa com sucesso (302)
         ->assertRedirect(route('eventos.index'));
 
     // A prova real: O evento foi atualizado, mas CONTINUA na congregação original
     $this->assertDatabaseHas('eventos', [
         'id' => $evento->id,
         'evento' => 'Evento Atualizado',
-        'congregacao_id' => $congA->id, 
+        'congregacao_id' => $congA->id,
     ]);
 });
 
@@ -75,8 +77,9 @@ it('líder pode atualizar evento da própria congregação', function () {
         'congregacao_id' => $cong->id,
     ]);
 
+    // ✅ UNIFICADO: mesmo contrato do teste anterior.
     $this->mock(ControleAgendaService::class, function ($mock) {
-        $mock->shouldReceive('podeGerenciar')->andReturnTrue();
+        $mock->shouldReceive('autorizarGerenciamento')->andReturnNull();
     });
 
     $this->actingAs($lider)

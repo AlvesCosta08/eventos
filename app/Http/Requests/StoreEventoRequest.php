@@ -2,20 +2,20 @@
 
 namespace App\Http\Requests;
 
-use App\Domain\Agenda\Services\ControleAgendaService;
 use App\Domain\Eventos\Enums\SituacaoEvento;
 use App\Domain\Eventos\Enums\TipoEvento;
 use App\Models\Evento;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class StoreEventoRequest extends FormRequest
 {
     /**
-     * Autoriza o cadastro de eventos conforme
-     * o perfil e o controle anual da agenda.
+     * ✅ Autorização delegada à EventoPolicy (contrato unificado da RN-001).
+     * Este Request apenas extrai o ano do payload e chama o Gate.
      */
     public function authorize(): bool
     {
@@ -25,19 +25,9 @@ class StoreEventoRequest extends FormRequest
             return false;
         }
 
-        if ($user->isAdminGeral()) {
-            return true;
-        }
-
-        if (
-            ! $user->isLiderCongregacao()
-            || $user->congregacao_id === null
-        ) {
-            return false;
-        }
-
         $data = $this->input('dt_evento');
 
+        // Data ausente/inválida: deixa o rules() tratar com erro de validação.
         if (! is_string($data)) {
             return true;
         }
@@ -57,38 +47,51 @@ class StoreEventoRequest extends FormRequest
             return true;
         }
 
-        return app(ControleAgendaService::class)
-            ->podeGerenciar(
-                $user,
-                $ano,
-                (int) $user->congregacao_id
-            );
+        // Líder: sempre a própria congregação (prepareForValidation já forçou).
+        // Admin: a congregação informada no payload.
+        $congregacaoId = $user->isLiderCongregacao()
+            ? (int) $user->congregacao_id
+            : (int) $this->input('congregacao_id');
+
+        Gate::authorize('createForYear', [Evento::class, $ano, $congregacaoId]);
+
+        return true;
     }
 
     public function rules(): array
     {
         return [
             'evento' => ['required', 'string', 'max:150'],
-            'tipo' => ['required', Rule::enum(TipoEvento::class)], // ✅ Novo campo
+            'tipo' => ['required', Rule::enum(TipoEvento::class)],
             'anotacoes' => ['nullable', 'string'],
-            'congregacao_id' => ['required', 'integer', Rule::exists('congregacoes', 'id')],
+            'congregacao_id' => [
+                'required',
+                'integer',
+                Rule::exists('congregacoes', 'id'),
+            ],
             'dt_evento' => [
                 'required',
                 'date',
                 'date_format:Y-m-d',
-                // ✅ Regra de Negócio: Apenas um evento do tipo "Campo" por dia
                 function (string $attribute, mixed $value, Closure $fail) {
                     if ($this->input('tipo') === 'campo') {
                         $query = Evento::whereDate('dt_evento', $value)
                             ->where('tipo', 'campo');
 
                         if ($query->exists()) {
-                            $fail('Já existe um evento do tipo "Campo" agendado para esta data. Apenas um evento de Campo é permitido por dia.');
+                            $fail(
+                                'Já existe um evento do tipo "Campo" '
+                                . 'agendado para esta data. '
+                                . 'Apenas um evento de Campo é permitido por dia.'
+                            );
                         }
                     }
                 },
             ],
-            'situacao' => ['required', Rule::enum(SituacaoEvento::class)],
+            'situacao' => [
+                'required',
+                Rule::enum(SituacaoEvento::class),
+            ],
         ];
     }
 
@@ -100,7 +103,10 @@ class StoreEventoRequest extends FormRequest
             return;
         }
 
-        if ($user->isLiderCongregacao() && $user->congregacao_id !== null) {
+        if (
+            $user->isLiderCongregacao()
+            && $user->congregacao_id !== null
+        ) {
             $this->merge([
                 'congregacao_id' => $user->congregacao_id,
             ]);

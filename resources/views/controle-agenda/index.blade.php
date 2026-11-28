@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Controle da Agenda')
@@ -18,6 +17,32 @@
             </p>
         </div>
     </div>
+
+    {{-- ✅ RN-002: Aviso de antecipação automática (nov/dez) --}}
+    @if($antecipacaoAtiva ?? false)
+        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <div class="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="mt-0.5 h-5 w-5 shrink-0 text-blue-600"
+                     fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                    <p class="text-sm font-semibold text-blue-800">
+                        Período de antecipação ativo — novembro e dezembro
+                    </p>
+                    <p class="mt-1 text-sm text-blue-700">
+                        Todos os líderes já podem cadastrar eventos para
+                        <strong>{{ $ano }}</strong>, independentemente do modo
+                        configurado abaixo. A partir de janeiro de {{ $ano }},
+                        valerá o modo configurado.
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- Seleção do ano --}}
     <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -91,9 +116,18 @@
                 </p>
             </div>
 
-            <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800">
-                {{ $modoAtual->label() }}
-            </span>
+            {{-- ✅ Badge do modo configurado + badge de antecipação --}}
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800">
+                    {{ $modoAtual->label() }}
+                </span>
+
+                @if($antecipacaoAtiva ?? false)
+                    <span class="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
+                        Antecipação nov/dez ativa
+                    </span>
+                @endif
+            </div>
         </div>
 
         <form
@@ -145,6 +179,13 @@
                     @endforeach
                 </div>
             </fieldset>
+
+            {{-- ✅ Nota permanente sobre a RN-002 --}}
+            <p class="mt-3 text-xs text-gray-500">
+                <strong>Regra de antecipação:</strong> em novembro e dezembro,
+                o ano seguinte fica automaticamente liberado para todos os líderes,
+                permitindo o planejamento antecipado dos eventos.
+            </p>
 
             @error('modo')
                 <p class="mt-3 text-sm text-red-600">{{ $message }}</p>

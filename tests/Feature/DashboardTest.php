@@ -26,7 +26,9 @@ it('admin vê próximos eventos no dashboard', function () {
 it('líder vê apenas sua congregação no dashboard', function () {
     $congA = Congregacao::factory()->create(['nome' => 'A']);
     $congB = Congregacao::factory()->create(['nome' => 'B']);
-    $lider = User::factory()->lider($congA)->create();
+    
+    // ✅ CORRIGIDO: cast explícito para Congregacao (factory retorna Model genérico)
+    $lider = User::factory()->lider($congA instanceof Congregacao ? $congA : null)->create();
 
     Evento::factory()->create([
         'evento' => 'EVENTO_A_DASH',

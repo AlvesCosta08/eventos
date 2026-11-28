@@ -26,6 +26,11 @@ class ControleAgendaController extends Controller
             'ano'         => $ano,
             'modoAtual'   => $servico->modoDoAno($ano),
             'modos'       => ModoAgenda::cases(),
+
+            // ✅ RN-002: informa à view se o ano selecionado está
+            // em período de antecipação automática (nov/dez).
+            'antecipacaoAtiva' => $servico->isPeriodoAntecipacao($ano),
+
             'controles'   => ControleAgenda::query()
                 ->with('responsavel')
                 ->orderByDesc('ano')

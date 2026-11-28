@@ -8,6 +8,7 @@ use App\Domain\Eventos\Enums\TipoEvento;
 use App\Models\Evento;
 use Carbon\Carbon;
 use Closure;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,55 +19,43 @@ class UpdateEventoRequest extends FormRequest
         $user = $this->user();
         $evento = $this->route('evento');
 
-        if (! $user || ! ($evento instanceof Evento)) {
+        if (! $user || ! $evento) {
             return false;
         }
 
-        if (! $user->can('update', $evento)) {
-            return false;
-        }
+        // ✅ Contrato unificado: ano original + congregação do evento.
+        // A Policy delega ao Service (exceção contextual se bloqueado).
+        Gate::authorize('update', $evento);
 
-        if ($user->isAdminGeral()) {
-            return true;
-        }
-
-        if (
-            ! $user->isLiderCongregacao()
-            || $user->congregacao_id === null
-            || ! $user->pertenceACongregacao((int) $evento->congregacao_id)
-        ) {
-            return false;
-        }
-
-        $servico = app(ControleAgendaService::class);
-        $anoOriginal = (int) $evento->dt_evento->year;
-
-        if (! $servico->podeGerenciar($user, $anoOriginal, (int) $evento->congregacao_id)) {
-            return false;
-        }
-
+        // ✅ Se a data mudou de ano, o ano de destino também
+        // precisa estar liberado — mesmo contrato da criação.
         $data = $this->input('dt_evento');
 
-        if (! is_string($data)) {
-            return true;
-        }
+        if (is_string($data)) {
+            try {
+                $dataEvento = Carbon::createFromFormat('!Y-m-d', $data);
 
-        try {
-            $novaData = Carbon::createFromFormat('!Y-m-d', $data);
+                if (
+                    $dataEvento !== null
+                    && $dataEvento->format('Y-m-d') === $data
+                ) {
+                    $novoAno = (int) $dataEvento->year;
+                    $anoOriginal = (int) $evento->dt_evento->year;
 
-            if (
-                $novaData === null
-                || $novaData->format('Y-m-d') !== $data
-            ) {
-                return true;
+                    if ($novoAno !== $anoOriginal) {
+                        $congregacaoId = $user->isLiderCongregacao()
+                            ? (int) $user->congregacao_id
+                            : (int) ($this->input('congregacao_id') ?? $evento->congregacao_id);
+
+                        Gate::authorize('createForYear', [Evento::class, $novoAno, $congregacaoId]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Data inválida: o rules() tratará com erro de validação.
             }
-
-            $anoDestino = (int) $novaData->year;
-        } catch (\Throwable $e) {
-            return true;
         }
 
-        return $servico->podeGerenciar($user, $anoDestino, (int) $evento->congregacao_id);
+        return true;
     }
 
     public function rules(): array
