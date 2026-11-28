@@ -131,7 +131,9 @@ class ControleAgendaService
 
             $modoAnterior = $controle->modo;
 
-            if ((string) $modoAnterior === $novoModo->value) {
+            // ✅ CORREÇÃO: compara enum com enum (backed enums
+            // não podem ser convertidos com (string)).
+            if ($modoAnterior === $novoModo) {
                 return $controle;
             }
 

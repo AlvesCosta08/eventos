@@ -16,6 +16,10 @@
         <include>
             <directory>app</directory>
         </include>
+        <exclude>
+            <!-- Gerador de scaffolding do MVP: sem regra de negócio, só heredocs. -->
+            <file>app/Console/Commands/Adtc2MvpCommand.php</file>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
