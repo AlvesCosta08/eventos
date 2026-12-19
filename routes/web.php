@@ -6,6 +6,7 @@ use App\Http\Controllers\CalendarioPublicoController;
 use App\Http\Controllers\ControleAgendaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\EventoVideoController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,17 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [CalendarioPublicoController::class, 'index'])
     ->name('calendario.publico');
+
+/*
+|--------------------------------------------------------------------------
+| Vídeo público do evento
+|--------------------------------------------------------------------------
+| Qualquer visitante pode assistir ao vídeo do anúncio, sem login.
+| A entrega é feita por rota (não por /storage) para funcionar no
+| subdiretório /public/ da hospedagem e suportar Range (Safari/iOS).
+*/
+Route::get('/eventos/{evento}/video', [EventoVideoController::class, 'show'])
+    ->name('eventos.video');
 
 /*
 |--------------------------------------------------------------------------

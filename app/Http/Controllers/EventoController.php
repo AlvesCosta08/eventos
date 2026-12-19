@@ -25,14 +25,14 @@ class EventoController extends Controller
         Gate::authorize('viewAny', Evento::class);
 
         $user = $request->user();
-        
-        // ✅ CORREÇÃO: Permitimos o filtro por congregacao_id. 
+
+        // ✅ CORREÇÃO: Permitimos o filtro por congregacao_id.
         // O scopeVisivelPara já garante que líderes só veem os seus, tornando o filtro seguro.
         $filtros = $request->only(['busca', 'situacao', 'de', 'ate', 'congregacao_id']);
 
         $eventos = Evento::query()
             ->with('congregacao')
-            ->visivelPara($user) 
+            ->visivelPara($user)
             ->filter($filtros)
             ->orderBy('dt_evento')
             ->orderBy('id')
@@ -50,7 +50,7 @@ class EventoController extends Controller
 
         $user = auth()->user();
         $congregacoes = $getCongregacoesAction->execute($user);
-        
+
         $evento = new Evento;
         if ($user->isLiderCongregacao()) {
             $evento->congregacao_id = $user->congregacao_id;
@@ -65,7 +65,11 @@ class EventoController extends Controller
     ): RedirectResponse {
         Gate::authorize('create', Evento::class);
 
-        $dto = CreateEventoDTO::fromArray($request->validated());
+        $dto = CreateEventoDTO::fromArray(array_merge(
+            $request->validated(),
+            ['video' => $request->file('video')],
+        ));
+
         $action->execute($dto, $request->user());
 
         return redirect()

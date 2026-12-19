@@ -56,6 +56,7 @@
 <form
     action="{{ $isEdit ? route('eventos.update', $evento) : route('eventos.store') }}"
     method="POST"
+    enctype="multipart/form-data"
     class="space-y-6"
 >
     @csrf
@@ -371,6 +372,88 @@
                 @enderror
             </div>
 
+        </div>
+    </section>
+
+    {{-- Vídeo do anúncio (opcional) --}}
+    <section class="adtc-card overflow-hidden">
+        <div class="border-b border-slate-100 px-6 py-5">
+            <div class="flex items-center gap-3">
+                <span class="rounded-xl bg-purple-50 p-2.5 text-purple-600">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7"/>
+                        <rect x="1" y="5" width="15" height="14" rx="2"/>
+                    </svg>
+                </span>
+
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">
+                        Vídeo do anúncio
+                    </h2>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        Opcional. Um vídeo curto (MP4 ou WebM, até 30 MB).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4 p-6">
+            @if($evento->video_path)
+                <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <svg class="h-8 w-8 shrink-0 text-purple-600" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="23 7 16 12 23 17 23 7"/>
+                        <rect x="1" y="5" width="15" height="14" rx="2"/>
+                    </svg>
+
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-slate-700">
+                            Vídeo atual
+                        </p>
+                        <p class="truncate text-xs text-slate-500">
+                            {{ basename($evento->video_path) }}
+                        </p>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-red-600">
+                        <input type="checkbox" name="remover_video" value="1"
+                               class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                        Remover
+                    </label>
+                </div>
+            @endif
+
+            <div>
+                <label for="video"
+                       class="mb-2 block text-sm font-semibold text-slate-700">
+                    {{ $evento->video_path ? 'Substituir vídeo' : 'Enviar vídeo' }}
+                </label>
+
+                <input
+                    id="video"
+                    type="file"
+                    name="video"
+                    accept="video/mp4,video/webm"
+                    aria-invalid="{{ $errors->has('video') ? 'true' : 'false' }}"
+                    @error('video') aria-describedby="erro-video" @enderror
+                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100
+                        @error('video') border-red-300 @enderror"
+                >
+
+                @error('video')
+                    <p id="erro-video" class="mt-2 text-xs font-medium text-red-600">
+                        {{ $message }}
+                    </p>
+                @enderror
+
+                <p class="mt-2 text-xs text-slate-400">
+                    MP4 (H.264) ou WebM, até 30 MB. Recomendado: 720p, até 60 segundos.
+                </p>
+            </div>
         </div>
     </section>
 

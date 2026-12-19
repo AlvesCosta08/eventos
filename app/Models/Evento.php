@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Eventos\Enums\SituacaoEvento;
-use App\Domain\Eventos\Enums\TipoEvento; // ✅ 1. Importa a nova Enum de Tipo
+use App\Domain\Eventos\Enums\TipoEvento;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Factories\EventoFactory;
@@ -16,7 +16,8 @@ use OwenIt\Auditing\Auditable as AuditableTrait;
 
 /**
  * @property \Carbon\Carbon $dt_evento
- * @property-read \App\Domain\Eventos\Enums\TipoEvento $tipo
+ * @property \App\Domain\Eventos\Enums\TipoEvento $tipo
+ * @property string|null $video_path
  */
 class Evento extends Model implements Auditable
 {
@@ -27,14 +28,14 @@ class Evento extends Model implements Auditable
 
     protected $fillable = [
         'evento',
-        'tipo', // ✅ 2. Adicionado ao fillable
+        'tipo',
         'anotacoes',
         'congregacao_id',
         'dt_evento',
         'situacao',
+        'video_path',
     ];
 
-    // ✅ 3. Define exatamente quais campos serão rastreados pela auditoria
     protected $auditable = [
         'evento',
         'tipo',
@@ -42,6 +43,7 @@ class Evento extends Model implements Auditable
         'congregacao_id',
         'dt_evento',
         'situacao',
+        'video_path',
     ];
 
     protected function casts(): array
@@ -49,7 +51,7 @@ class Evento extends Model implements Auditable
         return [
             'dt_evento' => 'date',
             'situacao' => SituacaoEvento::class,
-            'tipo' => TipoEvento::class, // ✅ 4. Cast para a Enum
+            'tipo' => TipoEvento::class,
         ];
     }
 
@@ -80,22 +82,18 @@ class Evento extends Model implements Auditable
      */
     public function scopeVisivelPara(Builder $q, User $user): Builder
     {
-        // Admin vê tudo
         if ($user->isAdminGeral()) {
             return $q;
         }
 
-        // Usuários sem congregação vinculada não visualizam eventos
         if ($user->congregacao_id === null) {
             return $q->whereRaw('1 = 0');
         }
 
-        // Líder vê apenas os da sua congregação
         if ($user->isLiderCongregacao()) {
             return $q->where('congregacao_id', $user->congregacao_id);
         }
 
-        // Visualizador com congregação vinculada vê tudo
         return $q;
     }
 

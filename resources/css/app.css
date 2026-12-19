@@ -8,7 +8,7 @@
 
 /* =========================================
    ADTC2 EVENTOS - CLEAN PROFISSIONAL
-   ========================================= */
+========================================= */
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
@@ -37,6 +37,10 @@
     --adtc-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
 }
 
+/* =========================================
+   CONFIGURAÇÕES GERAIS
+========================================= */
+
 html {
     scroll-behavior: smooth;
 }
@@ -51,7 +55,7 @@ body.adtc-body {
 
 /* =========================================
    ESTRUTURA PRINCIPAL
-   ========================================= */
+========================================= */
 
 .adtc-shell {
     min-height: 100vh;
@@ -66,7 +70,7 @@ body.adtc-body {
 
 /* =========================================
    MENU LATERAL
-   ========================================= */
+========================================= */
 
 .adtc-sidebar {
     position: fixed;
@@ -77,67 +81,60 @@ body.adtc-body {
     flex-direction: column;
 
     width: 260px;
+
     background: var(--adtc-sidebar);
     color: #ffffff;
 
     transition: transform 250ms ease;
 }
 
+/* =========================================
+   IDENTIDADE INSTITUCIONAL - LOGO ADTC2
+========================================= */
+
 .adtc-brand {
+    position: relative;
+
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
 
-    min-height: 88px;
-    padding: 22px 20px;
+    min-height: 130px;
+    padding: 12px 16px;
 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #ffffff;
+    border-bottom: 1px solid var(--adtc-border);
 }
 
 .adtc-brand-link {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
 
     color: inherit;
     text-decoration: none;
 }
 
-.adtc-brand-icon {
-    display: grid;
-    place-items: center;
+.adtc-brand-logo {
+    display: block;
 
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
+    width: 100%;
+    max-width: 220px;
+    max-height: 105px;
+    height: auto;
 
-    border-radius: 13px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    object-fit: contain;
+    object-position: center;
 
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+    margin: 0 auto;
 }
 
-.adtc-brand-icon svg {
-    width: 25px;
-    height: 25px;
-}
-
-.adtc-brand-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.adtc-brand-text strong {
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-}
-
-.adtc-brand-text small {
-    color: #94a3b8;
-    font-size: 11px;
-}
+/* =========================================
+   CONTEÚDO DO MENU
+========================================= */
 
 .adtc-sidebar-content {
     flex: 1;
@@ -147,6 +144,7 @@ body.adtc-body {
 
 .adtc-nav-heading {
     margin: 0 12px 12px;
+
     color: #64748b;
 
     font-size: 10px;
@@ -173,6 +171,7 @@ body.adtc-body {
     padding: 11px 14px;
 
     border-radius: 11px;
+
     color: #cbd5e1;
 
     font-size: 13px;
@@ -207,10 +206,11 @@ body.adtc-body {
 
 /* =========================================
    PERFIL DO USUÁRIO
-   ========================================= */
+========================================= */
 
 .adtc-sidebar-footer {
     padding: 18px;
+
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -229,20 +229,24 @@ body.adtc-body {
     flex-shrink: 0;
 
     border-radius: 12px;
+
     background: #334155;
     color: #ffffff;
+
     font-weight: 700;
 }
 
 .adtc-user-details {
     display: flex;
     flex-direction: column;
+
     min-width: 0;
     gap: 3px;
 }
 
 .adtc-user-details strong {
     overflow: hidden;
+
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -255,7 +259,7 @@ body.adtc-body {
 
 /* =========================================
    CABEÇALHO
-   ========================================= */
+========================================= */
 
 .adtc-topbar {
     position: sticky;
@@ -271,6 +275,7 @@ body.adtc-body {
     padding: 16px 32px;
 
     border-bottom: 1px solid var(--adtc-border);
+
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(14px);
 }
@@ -290,6 +295,7 @@ body.adtc-body {
 
 .adtc-topbar-eyebrow {
     color: var(--adtc-muted);
+
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -313,6 +319,10 @@ body.adtc-body {
     font-weight: 700;
 }
 
+/* =========================================
+   BOTÃO SAIR
+========================================= */
+
 .adtc-logout-button {
     padding: 9px 14px;
 
@@ -324,6 +334,7 @@ body.adtc-body {
 
     font-size: 12px;
     font-weight: 650;
+
     cursor: pointer;
 
     transition:
@@ -339,12 +350,13 @@ body.adtc-body {
 }
 
 /* =========================================
-   CONTEÚDO E RODAPÉ
-   ========================================= */
+   CONTEÚDO PRINCIPAL
+========================================= */
 
 .adtc-content {
     width: 100%;
     max-width: 1500px;
+
     flex: 1;
 
     margin: 0 auto;
@@ -352,6 +364,10 @@ body.adtc-body {
 
     animation: adtc-fade-in 350ms ease both;
 }
+
+/* =========================================
+   RODAPÉ
+========================================= */
 
 .adtc-footer {
     display: flex;
@@ -361,14 +377,14 @@ body.adtc-body {
     padding: 20px 32px;
 
     border-top: 1px solid var(--adtc-border);
-    color: var(--adtc-muted);
 
+    color: var(--adtc-muted);
     font-size: 11px;
 }
 
 /* =========================================
    ALERTAS
-   ========================================= */
+========================================= */
 
 .adtc-alert {
     display: flex;
@@ -379,18 +395,20 @@ body.adtc-body {
     padding: 14px 17px;
 
     border-radius: 12px;
+
     font-size: 13px;
 }
 
 .adtc-alert-success {
     border: 1px solid #bbf7d0;
+
     background: #f0fdf4;
     color: #166534;
 }
 
 /* =========================================
-   CARTÕES E EFEITOS
-   ========================================= */
+   CARTÕES
+========================================= */
 
 .adtc-card {
     border: 1px solid var(--adtc-border);
@@ -407,18 +425,22 @@ body.adtc-body {
 
 .adtc-card:hover {
     transform: translateY(-3px);
+
     border-color: #bfdbfe;
+
     box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
 }
 
 .adtc-card-title {
     color: var(--adtc-text);
+
     font-size: 15px;
     font-weight: 750;
 }
 
 .adtc-stat-value {
     color: var(--adtc-text);
+
     font-size: clamp(26px, 3vw, 36px);
     font-weight: 800;
     letter-spacing: -0.04em;
@@ -426,7 +448,7 @@ body.adtc-body {
 
 /* =========================================
    BOTÕES
-   ========================================= */
+========================================= */
 
 .adtc-button-primary {
     display: inline-flex;
@@ -445,6 +467,7 @@ body.adtc-body {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
+
     cursor: pointer;
 
     transition:
@@ -455,13 +478,15 @@ body.adtc-body {
 
 .adtc-button-primary:hover {
     transform: translateY(-2px);
+
     background: var(--adtc-primary-dark);
+
     box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
 }
 
 /* =========================================
    MENU MOBILE
-   ========================================= */
+========================================= */
 
 .adtc-menu-toggle,
 .adtc-sidebar-close,
@@ -470,6 +495,7 @@ body.adtc-body {
 }
 
 @media (max-width: 1023px) {
+
     .adtc-sidebar {
         transform: translateX(-100%);
     }
@@ -478,22 +504,20 @@ body.adtc-body {
         margin-left: 0;
     }
 
-    .adtc-menu-toggle,
-    .adtc-sidebar-close {
+    .adtc-menu-toggle {
         display: grid;
         place-items: center;
 
         width: 38px;
         height: 38px;
 
-        border-radius: 10px;
-        cursor: pointer;
-    }
-
-    .adtc-menu-toggle {
         border: 1px solid var(--adtc-border);
+        border-radius: 10px;
+
         background: #ffffff;
         color: var(--adtc-text);
+
+        cursor: pointer;
     }
 
     .adtc-menu-toggle svg {
@@ -502,9 +526,24 @@ body.adtc-body {
     }
 
     .adtc-sidebar-close {
-        background: rgba(255, 255, 255, 0.08);
+        display: grid;
+        place-items: center;
+
+        position: absolute;
+        top: 10px;
+        right: 10px;
+
+        width: 30px;
+        height: 30px;
+
+        border: none;
+        border-radius: 8px;
+
+        background: #7f1d1d;
         color: #ffffff;
-        font-size: 26px;
+
+        font-size: 22px;
+        cursor: pointer;
     }
 
     .adtc-shell.sidebar-open .adtc-sidebar {
@@ -517,15 +556,22 @@ body.adtc-body {
         z-index: 40;
 
         display: block;
+
         width: 100%;
         height: 100%;
 
         background: rgba(15, 23, 42, 0.55);
+
         cursor: pointer;
     }
 }
 
+/* =========================================
+   AJUSTES PARA CELULARES
+========================================= */
+
 @media (max-width: 640px) {
+
     .adtc-topbar {
         min-height: 70px;
         padding: 14px 18px;
@@ -547,11 +593,36 @@ body.adtc-body {
     .adtc-page-identity strong {
         font-size: 14px;
     }
+
+    .adtc-brand {
+        min-height: 120px;
+        padding: 12px;
+    }
+
+    .adtc-brand-logo {
+        max-width: 200px;
+        max-height: 95px;
+    }
 }
 
 /* =========================================
-   ACESSIBILIDADE E ANIMAÇÕES
-   ========================================= */
+   ACESSIBILIDADE
+========================================= */
+
+:where(
+    .adtc-nav-link,
+    .adtc-menu-toggle,
+    .adtc-sidebar-close,
+    .adtc-logout-button,
+    .adtc-button-primary
+):focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   ANIMAÇÕES
+========================================= */
 
 @keyframes adtc-fade-in {
     from {
@@ -565,18 +636,12 @@ body.adtc-body {
     }
 }
 
-:where(
-    .adtc-nav-link,
-    .adtc-menu-toggle,
-    .adtc-sidebar-close,
-    .adtc-logout-button,
-    .adtc-button-primary
-):focus-visible {
-    outline: 3px solid #60a5fa;
-    outline-offset: 3px;
-}
+/* =========================================
+   REDUÇÃO DE MOVIMENTO
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
     html {
         scroll-behavior: auto;
     }

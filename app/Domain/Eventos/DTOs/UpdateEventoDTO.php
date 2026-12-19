@@ -5,6 +5,7 @@ namespace App\Domain\Eventos\DTOs;
 use App\Domain\Eventos\Enums\SituacaoEvento;
 use App\Domain\Eventos\Enums\TipoEvento; // ✅ Importado
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 
 class UpdateEventoDTO
 {
@@ -15,6 +16,8 @@ class UpdateEventoDTO
         public readonly int $congregacaoId,
         public readonly SituacaoEvento $situacao,
         public readonly ?string $anotacoes = null,
+        public readonly ?UploadedFile $video = null,
+        public readonly bool $removerVideo = false,
     ) {}
 
     public static function fromArray(array $data): self
@@ -30,6 +33,10 @@ class UpdateEventoDTO
                 ? $data['situacao'] 
                 : SituacaoEvento::from($data['situacao']),
             anotacoes: isset($data['anotacoes']) ? (string) $data['anotacoes'] : null,
+            video: ($data['video'] ?? null) instanceof UploadedFile
+                ? $data['video']
+                : null,
+            removerVideo: filter_var($data['remover_video'] ?? false, FILTER_VALIDATE_BOOLEAN),
         );
     }
 }

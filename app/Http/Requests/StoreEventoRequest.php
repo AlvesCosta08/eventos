@@ -14,8 +14,7 @@ use Illuminate\Validation\Rule;
 class StoreEventoRequest extends FormRequest
 {
     /**
-     * ✅ Autorização delegada à EventoPolicy (contrato unificado da RN-001).
-     * Este Request apenas extrai o ano do payload e chama o Gate.
+     * Autorização delegada à EventoPolicy.
      */
     public function authorize(): bool
     {
@@ -27,7 +26,7 @@ class StoreEventoRequest extends FormRequest
 
         $data = $this->input('dt_evento');
 
-        // Data ausente/inválida: deixa o rules() tratar com erro de validação.
+        // Data ausente ou inválida: o rules() tratará a validação.
         if (! is_string($data)) {
             return true;
         }
@@ -47,13 +46,16 @@ class StoreEventoRequest extends FormRequest
             return true;
         }
 
-        // Líder: sempre a própria congregação (prepareForValidation já forçou).
-        // Admin: a congregação informada no payload.
+        // Líder: utiliza a própria congregação.
+        // Admin: utiliza a congregação informada.
         $congregacaoId = $user->isLiderCongregacao()
             ? (int) $user->congregacao_id
             : (int) $this->input('congregacao_id');
 
-        Gate::authorize('createForYear', [Evento::class, $ano, $congregacaoId]);
+        Gate::authorize(
+            'createForYear',
+            [Evento::class, $ano, $congregacaoId]
+        );
 
         return true;
     }
@@ -61,19 +63,38 @@ class StoreEventoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'evento' => ['required', 'string', 'max:150'],
-            'tipo' => ['required', Rule::enum(TipoEvento::class)],
-            'anotacoes' => ['nullable', 'string'],
+            'evento' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+
+            'tipo' => [
+                'required',
+                Rule::enum(TipoEvento::class),
+            ],
+
+            'anotacoes' => [
+                'nullable',
+                'string',
+            ],
+
             'congregacao_id' => [
                 'required',
                 'integer',
                 Rule::exists('congregacoes', 'id'),
             ],
+
             'dt_evento' => [
                 'required',
                 'date',
                 'date_format:Y-m-d',
-                function (string $attribute, mixed $value, Closure $fail) {
+
+                function (
+                    string $attribute,
+                    mixed $value,
+                    Closure $fail
+                ) {
                     if ($this->input('tipo') === 'campo') {
                         $query = Evento::whereDate('dt_evento', $value)
                             ->where('tipo', 'campo');
@@ -88,10 +109,33 @@ class StoreEventoRequest extends FormRequest
                     }
                 },
             ],
+
             'situacao' => [
                 'required',
                 Rule::enum(SituacaoEvento::class),
             ],
+
+            // Vídeo opcional de até 100 MB.
+            'video' => [
+                'nullable',
+                'file',
+                'mimetypes:video/mp4,video/webm,video/quicktime',
+                'mimes:mp4,webm,mov',
+                'max:102400',
+            ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'video.file' => 'Envie apenas um arquivo de vídeo por evento.',
+
+            'video.mimetypes' => 'Envie um vídeo MP4, WebM ou MOV.',
+
+            'video.mimes' => 'Envie um vídeo MP4, WebM ou MOV.',
+
+            'video.max' => 'O vídeo deve ter no máximo 100 MB.',
         ];
     }
 

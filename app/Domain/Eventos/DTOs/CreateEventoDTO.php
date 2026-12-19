@@ -5,6 +5,7 @@ namespace App\Domain\Eventos\DTOs;
 use App\Domain\Eventos\Enums\SituacaoEvento;
 use App\Domain\Eventos\Enums\TipoEvento; // ✅ Importado
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 
 class CreateEventoDTO
 {
@@ -15,6 +16,7 @@ class CreateEventoDTO
         public readonly int $congregacaoId,
         public readonly SituacaoEvento $situacao,
         public readonly ?string $anotacoes = null,
+        public readonly ?UploadedFile $video = null, // ✅ Novo campo opcional
     ) {}
 
     /**
@@ -34,6 +36,9 @@ class CreateEventoDTO
                 ? $data['situacao'] 
                 : SituacaoEvento::from($data['situacao']),
             anotacoes: isset($data['anotacoes']) ? (string) $data['anotacoes'] : null,
+            video: ($data['video'] ?? null) instanceof UploadedFile
+                ? $data['video']
+                : null,
         );
     }
 }
