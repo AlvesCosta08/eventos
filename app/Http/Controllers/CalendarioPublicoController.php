@@ -30,6 +30,7 @@ class CalendarioPublicoController extends Controller
             ->select([
                 'id',
                 'evento',
+                'tipo',
                 'dt_evento',
                 'situacao',
                 'congregacao_id',

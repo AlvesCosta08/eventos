@@ -34,7 +34,7 @@ class User extends Authenticatable implements Auditable // ✅ 3. Implementa a i
 
     // ✅ 5. Define exatamente quais campos serão auditados (segurança e performance)
     // Note que 'password' e 'remember_token' foram excluídos propositalmente
-    protected $auditable = [
+    protected $auditInclude = [
         'name',
         'email',
         'role',

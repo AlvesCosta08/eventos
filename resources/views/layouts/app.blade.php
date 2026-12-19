@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -37,7 +36,7 @@
                 aria-label="AD Maranguape II - Página inicial"
             >
                 <img
-                    src="{{ asset('images/Captura_de_tela_de_2026-11-28_14-57-25-removebg-preview.png') }}"
+                    src="{{ asset('images/logo1.png') }}"
                     alt="AD Maranguape II - Ministério Templo Central"
                     class="adtc-brand-logo"
                 >
@@ -186,6 +185,27 @@
             </p>
 
             <nav class="adtc-nav" aria-label="Acesso rápido">
+                <button
+                    type="button"
+                    class="adtc-nav-link w-full text-left"
+                    data-profile-open
+                    aria-haspopup="dialog"
+                    aria-controls="adtc-profile-dialog"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+                        <circle cx="12" cy="14" r="3"/>
+                    </svg>
+                    <span>Minha foto de perfil</span>
+                </button>
+
+                <a href="{{ route('password.edit') }}" class="adtc-nav-link {{ request()->routeIs('password.edit') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="10" width="14" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+                    </svg>
+                    <span>Alterar minha senha</span>
+                </a>
 
                 @if(auth()->user()->podeGerenciarEventos())
 
@@ -244,12 +264,14 @@
 
             <div class="adtc-sidebar-user">
 
-                <span class="adtc-avatar">
-                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                </span>
+                <x-avatar
+                    :usuario="auth()->user()"
+                    size="h-11 w-11"
+                    class="text-base"
+                />
 
-                <div class="adtc-user-details">
-                    <strong>{{ auth()->user()->name }}</strong>
+                <div class="adtc-user-details min-w-0">
+                    <strong class="break-words">{{ auth()->user()->name }}</strong>
                     <small>{{ auth()->user()->role->label() }}</small>
                 </div>
 
@@ -260,15 +282,15 @@
     </aside>
 
     {{-- Conteúdo principal --}}
-    <div class="adtc-main-area">
+    <div class="adtc-main-area min-w-0">
 
         <header class="adtc-topbar">
 
-            <div class="adtc-topbar-left">
+            <div class="adtc-topbar-left min-w-0 flex-1">
 
                 <button
                     type="button"
-                    class="adtc-menu-toggle"
+                    class="adtc-menu-toggle shrink-0"
                     data-sidebar-toggle
                     aria-label="Abrir menu"
                     aria-controls="adtc-sidebar"
@@ -287,20 +309,43 @@
 
                 </button>
 
-                <div class="adtc-page-identity">
+                <div class="adtc-page-identity min-w-0">
                     <span class="adtc-topbar-eyebrow">ADTC2 EVENTOS</span>
-                    <strong>@yield('page_title', 'Painel de controle')</strong>
+                    <strong class="block truncate">@yield('page_title', 'Painel de controle')</strong>
                 </div>
 
             </div>
 
-            <div class="adtc-topbar-right">
+            <div class="adtc-topbar-right shrink-0">
 
-                <span class="adtc-topbar-role">
-                    {{ auth()->user()->role->label() }}
-                </span>
+                <div class="hidden lg:block">
+                    <span class="adtc-topbar-role">
+                        {{ auth()->user()->role->label() }}
+                    </span>
+                </div>
 
-                <form action="{{ route('logout') }}" method="POST">
+                {{-- Atalho do perfil, disponível também no celular --}}
+                <button
+                    type="button"
+                    data-profile-open
+                    aria-haspopup="dialog"
+                    aria-controls="adtc-profile-dialog"
+                    aria-label="Abrir meu perfil e alterar fotografia"
+                    title="Meu perfil"
+                    class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg p-1 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                    <x-avatar
+                        :usuario="auth()->user()"
+                        size="h-9 w-9"
+                        class="text-xs"
+                    />
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </button>
+
+                {{-- O botão Sair continua no desktop e no painel de perfil --}}
+                <form action="{{ route('logout') }}" method="POST" class="hidden sm:block">
                     @csrf
 
                     <button
@@ -345,6 +390,115 @@
     </div>
 
 </div>
+
+{{-- Perfil: diálogo nativo, independente do menu lateral e sem novas rotas --}}
+<dialog
+    id="adtc-profile-dialog"
+    aria-labelledby="adtc-profile-title"
+    class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/60"
+    @if($errors->has('foto') && old('_perfil_modal') === '1') data-photo-error @endif
+>
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
+        <div class="min-w-0">
+            <h2 id="adtc-profile-title" class="text-lg font-bold text-slate-900">
+                Meu perfil
+            </h2>
+            <p class="break-words text-xs text-slate-500">
+                {{ auth()->user()->role->label() }}
+            </p>
+        </div>
+
+        <button
+            type="button"
+            data-profile-close
+            autofocus
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+            aria-label="Fechar meu perfil"
+        >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="space-y-3 p-3 sm:p-5">
+
+        {{-- O componente contém os formulários de upload e exclusão --}}
+        <x-form-foto-usuario :usuario="auth()->user()" />
+
+        <a href="{{ route('password.edit') }}"
+           class="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="11" rx="2"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+            </svg>
+            Alterar minha senha
+        </a>
+
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit"
+                    class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5m5 5H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                </svg>
+                Sair da conta
+            </button>
+        </form>
+
+    </div>
+</dialog>
+
+<script>
+    (() => {
+        const dialog = document.getElementById('adtc-profile-dialog');
+
+        if (!dialog) {
+            return;
+        }
+
+        let opener = null;
+
+        // Identifica somente o formulário de foto aberto neste diálogo.
+        const photoInput = dialog.querySelector('input[name="foto"]');
+
+        if (photoInput && photoInput.form) {
+            const origin = document.createElement('input');
+            origin.type = 'hidden';
+            origin.name = '_perfil_modal';
+            origin.value = '1';
+            photoInput.form.appendChild(origin);
+        }
+
+        function openProfile(trigger = null) {
+            if (dialog.open) {
+                return;
+            }
+
+            opener = trigger;
+            dialog.showModal();
+        }
+
+        document.querySelectorAll('[data-profile-open]').forEach((button) => {
+            button.addEventListener('click', () => openProfile(button));
+        });
+
+        dialog.querySelector('[data-profile-close]').addEventListener('click', () => {
+            dialog.close();
+        });
+
+        dialog.addEventListener('close', () => {
+            if (opener && opener.isConnected) {
+                opener.focus();
+            }
+        });
+
+        // Mantém a opção de corrigir a fotografia após erro de validação.
+        if (dialog.hasAttribute('data-photo-error')) {
+            openProfile();
+        }
+    })();
+</script>
 
 @else
 

@@ -7,6 +7,8 @@ use App\Http\Controllers\ControleAgendaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoVideoController;
+use App\Http\Controllers\FotoUsuarioController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,11 +39,26 @@ Route::get('/eventos/{evento}/video', [EventoVideoController::class, 'show'])
 | Apenas visitantes não autenticados acessam o formulário de login.
 */
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1');
+
+    Route::get('/esqueci-minha-senha', [PasswordController::class, 'forgot'])
+        ->name('password.request');
+
+    Route::post('/esqueci-minha-senha', [PasswordController::class, 'send'])
+        ->middleware('throttle:5,1,password-email:')
+        ->name('password.email');
+
+    Route::get('/redefinir-senha/{token}', [PasswordController::class, 'showReset'])
+        ->name('password.reset');
+
+    Route::post('/redefinir-senha', [PasswordController::class, 'reset'])
+        ->middleware('throttle:5,1,password-reset:')
+        ->name('password.store');
 });
 
 /*
@@ -54,6 +71,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
+    Route::get('/minha-senha', [PasswordController::class, 'edit'])
+        ->name('password.edit');
+
+    Route::put('/minha-senha', [PasswordController::class, 'update'])
+        ->middleware('throttle:5,1,password-change:')
+        ->name('password.update');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
@@ -73,6 +97,29 @@ Route::middleware('auth')->group(function () {
     */
     Route::resource('users', UserController::class)
         ->except(['show']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fotografias dos usuários
+    |--------------------------------------------------------------------------
+    | Acesso autenticado.
+    | As permissões são verificadas no Controller e no Form Request.
+    | As imagens são entregues por rota protegida.
+    */
+    Route::prefix('users/{user}/foto')
+        ->name('usuarios.foto.')
+        ->controller(FotoUsuarioController::class)
+        ->group(function () {
+
+            Route::get('/', 'show')
+                ->name('show');
+
+            Route::put('/', 'update')
+                ->name('update');
+
+            Route::delete('/', 'destroy')
+                ->name('destroy');
+        });
 
     /*
     |--------------------------------------------------------------------------

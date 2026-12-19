@@ -1,27 +1,45 @@
-*.log
-.DS_Store
+# Arquivos de ambiente
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+
+# Logs e arquivos temporários
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+
+# IDEs e editores
 .phpactor.json
-.phpunit.result.cache
 /.fleet
 /.idea
 /.nova
-/.phpunit.cache
 /.vscode
 /.zed
+
+# Testes
+.phpunit.result.cache
+/.phpunit.cache
+
+# Dependências
 /auth.json
 /node_modules
+/vendor
+
+# Assets compilados
 /public/build
 /public/hot
 /public/storage
+
+# Armazenamento
 /storage/*.key
 /storage/pail
-/vendor
+/storage/app/private/fotos-usuarios/
+
+# Ambientes virtuais
 Homestead.json
 Homestead.yaml
-Thumbs.db
+
+# Scripts temporários
 diag-*.php
-*.bak
 clear_cache.php

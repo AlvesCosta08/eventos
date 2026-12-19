@@ -120,13 +120,13 @@ class UpdateEventoRequest extends FormRequest
                 Rule::enum(SituacaoEvento::class),
             ],
 
-            // Vídeo opcional de até 100 MB.
+            // Vídeo opcional de até 5 MB.
             'video' => [
                 'nullable',
                 'file',
                 'mimetypes:video/mp4,video/webm,video/quicktime',
                 'mimes:mp4,webm,mov',
-                'max:102400',
+                'max:5120',
             ],
 
             'remover_video' => [
@@ -139,13 +139,15 @@ class UpdateEventoRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'video.uploaded' => 'Não foi possível receber o vídeo. Escolha um arquivo de até 5 MB e tente novamente.',
+
             'video.file' => 'O arquivo enviado não é um vídeo válido.',
 
             'video.mimetypes' => 'Formato não permitido. Envie um vídeo MP4, WebM ou MOV.',
 
             'video.mimes' => 'Formato não permitido. Envie um vídeo MP4, WebM ou MOV.',
 
-            'video.max' => 'O vídeo ultrapassa o limite permitido de 100 MB. Reduza o tamanho do arquivo e tente novamente.',
+            'video.max' => 'O vídeo ultrapassa o limite permitido de 5 MB. Reduza o tamanho do arquivo e tente novamente.',
 
             'remover_video.boolean' => 'O campo remover vídeo é inválido.',
         ];

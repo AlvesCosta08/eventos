@@ -39,7 +39,7 @@
             </p>
 
             <p class="mt-1 text-3xl font-bold text-amber-700">
-                100 MB
+                5 MB
             </p>
         </div>
 

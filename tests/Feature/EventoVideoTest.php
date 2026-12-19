@@ -93,12 +93,36 @@ it('rejeita arquivo que não é vídeo MP4 ou WebM', function () {
     expect(Evento::query()->count())->toBe(0);
 });
 
-it('rejeita vídeo acima de 30 MB', function () {
+it('rejeita vídeo acima de 5 MB', function () {
     $this->actingAs(admVid())
         ->post(route('eventos.store'), payloadVid(congVid(), [
-            'video' => videoFake('grande.mp4', 30721),
+            'video' => videoFake('grande.mp4', 5121),
         ]))
         ->assertSessionHasErrors('video');
+});
+
+it('aceita vídeo no limite de 5 MB', function () {
+    $this->actingAs(admVid())
+        ->post(route('eventos.store'), payloadVid(congVid(), [
+            'video' => videoFake('limite.mp4', 5120),
+        ]))
+        ->assertRedirect(route('eventos.index'));
+
+    expect(Evento::query()->firstOrFail()->video_path)->not->toBeNull();
+});
+
+it('rejeita substituição acima de 5 MB e mantém o vídeo existente', function () {
+    $c = congVid();
+    $evento = eventoComVideoVid($c);
+
+    $this->actingAs(admVid())
+        ->put(route('eventos.update', $evento), payloadVid($c, [
+            'video' => videoFake('grande.mp4', 5121),
+        ]))
+        ->assertSessionHasErrors('video');
+
+    expect($evento->refresh()->video_path)->toBe('eventos/videos/antigo.mp4');
+    Storage::disk('public')->assertExists('eventos/videos/antigo.mp4');
 });
 
 // ---------- Etapa C: gravação no cadastro ----------

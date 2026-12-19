@@ -12,6 +12,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -65,6 +66,14 @@ class UserController extends Controller
         // ✅ CORREÇÃO: Converter o array validado em DTO antes de passar para a Action
         $dto = UpdateUserDTO::fromArray($request->validated());
         $action->execute($user, $dto);
+
+        if ($dto->password !== null && $request->user()->is($user)) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('status', 'Senha alterada com sucesso. Entre novamente com sua nova senha.');
+        }
 
         return redirect()->route('users.index')
             ->with('success', 'Usuário atualizado com sucesso.');

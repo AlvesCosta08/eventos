@@ -59,6 +59,7 @@ it('permite que o admin geral edite um usuario existente', function () {
         'name'           => 'Nome Atualizado',
         'email'          => 'atualizado@example.com',
         'password'       => 'newpassword123',
+        'password_confirmation' => 'newpassword123',
         'role'           => UserRole::LiderCongregacao->value,
         'congregacao_id' => $congregacao->id,
     ];

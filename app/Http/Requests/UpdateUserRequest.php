@@ -42,6 +42,13 @@ class UpdateUserRequest extends FormRequest
                 'nullable',
                 'string',
                 'min:8',
+                'max:72',
+                'confirmed',
+                function ($attribute, $value, $fail): void {
+                    if (is_string($value) && strlen($value) > 72) {
+                        $fail('A senha deve conter no máximo 72 bytes.');
+                    }
+                },
             ],
 
             'role' => [

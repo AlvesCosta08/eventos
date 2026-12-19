@@ -5,9 +5,48 @@
 
 @section('content')
 
+{{-- A largura útil da listagem decide quando exibir a tabela, inclusive com menu lateral. --}}
+@verbatim
+<style>
+    @supports (container-type: inline-size) {
+        #adtc-eventos-listagem {
+            container-type: inline-size;
+            container-name: adtc-eventos;
+        }
+
+        #adtc-eventos-listagem .adtc-eventos-cards {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @container adtc-eventos (min-width: 38rem) {
+            #adtc-eventos-listagem .adtc-eventos-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        #adtc-eventos-listagem .adtc-eventos-table {
+            display: none;
+        }
+
+        @container adtc-eventos (min-width: 56rem) {
+            #adtc-eventos-listagem .adtc-eventos-cards {
+                display: none;
+            }
+
+            #adtc-eventos-listagem .adtc-eventos-table {
+                display: block;
+            }
+        }
+    }
+</style>
+@endverbatim
+
+<div class="min-w-0 max-w-full">
+
 {{-- Cabeçalho --}}
-<section class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
+<section class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
         <div class="mb-2 flex items-center gap-2">
             <span class="h-2 w-2 rounded-full bg-blue-500"></span>
             <span class="text-xs font-semibold uppercase tracking-widest text-slate-500">
@@ -26,7 +65,7 @@
 
     @can('create', App\Models\Evento::class)
         <a href="{{ route('eventos.create') }}"
-           class="adtc-button-primary self-start">
+           class="adtc-button-primary flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 sm:w-auto sm:self-start">
             <svg class="h-4 w-4" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round">
@@ -38,8 +77,8 @@
 </section>
 
 {{-- Filtros --}}
-<section class="adtc-card mb-6 overflow-hidden">
-    <div class="border-b border-slate-100 px-6 py-5">
+<section class="adtc-card mb-6 min-w-0 overflow-hidden">
+    <div class="border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
         <div class="flex items-center gap-3">
             <span class="rounded-xl bg-blue-50 p-2.5 text-blue-600">
                 <svg class="h-5 w-5" viewBox="0 0 24 24"
@@ -64,12 +103,12 @@
 
     <form method="GET"
           action="{{ route('eventos.index') }}"
-          class="p-6">
+          class="min-w-0 p-4 sm:p-6">
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6">
+        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
             {{-- Busca --}}
-            <div class="xl:col-span-2">
+            <div class="min-w-0">
                 <label for="busca"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Buscar evento
@@ -81,12 +120,12 @@
                     name="busca"
                     value="{{ $filtros['busca'] ?? '' }}"
                     placeholder="Nome ou anotação..."
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
             </div>
 
             {{-- ✅ NOVO FILTRO: Tipo --}}
-            <div>
+            <div class="min-w-0">
                 <label for="tipo"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Tipo
@@ -95,7 +134,7 @@
                 <select
                     id="tipo"
                     name="tipo"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                     <option value="">Todos os tipos</option>
                     <option value="campo" @selected(($filtros['tipo'] ?? '') === 'campo')>Campo</option>
@@ -104,7 +143,7 @@
             </div>
 
             {{-- Congregação --}}
-            <div>
+            <div class="min-w-0">
                 <label for="congregacao_id"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Congregação
@@ -113,7 +152,7 @@
                 <select
                     id="congregacao_id"
                     name="congregacao_id"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                     <option value="">Todas as congregações</option>
 
@@ -129,7 +168,7 @@
             </div>
 
             {{-- Situação --}}
-            <div>
+            <div class="min-w-0">
                 <label for="situacao"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Situação
@@ -138,7 +177,7 @@
                 <select
                     id="situacao"
                     name="situacao"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                     <option value="">Todas as situações</option>
 
@@ -154,7 +193,7 @@
             </div>
 
             {{-- Data inicial --}}
-            <div>
+            <div class="min-w-0">
                 <label for="de"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Data inicial
@@ -165,12 +204,12 @@
                     type="date"
                     name="de"
                     value="{{ $filtros['de'] ?? '' }}"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
             </div>
 
             {{-- Data final --}}
-            <div>
+            <div class="min-w-0">
                 <label for="ate"
                        class="mb-2 block text-xs font-semibold text-slate-600">
                     Data final
@@ -181,16 +220,16 @@
                     type="date"
                     name="ate"
                     value="{{ $filtros['ate'] ?? '' }}"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-700 sm:text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
             </div>
 
         </div>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
+        <div class="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
 
             <button type="submit"
-                    class="adtc-button-primary">
+                    class="adtc-button-primary flex min-h-[44px] w-full items-center justify-center gap-2 sm:w-auto">
                 <svg class="h-4 w-4" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round">
@@ -201,7 +240,7 @@
             </button>
 
             <a href="{{ route('eventos.index') }}"
-               class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+               class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:w-auto">
                 Limpar
             </a>
 
@@ -214,9 +253,9 @@
 </section>
 
 {{-- Listagem --}}
-<section class="adtc-card overflow-hidden">
+<section id="adtc-eventos-listagem" class="adtc-card min-w-0 overflow-hidden">
 
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
         <div>
             <h2 class="text-base font-bold text-slate-800">
                 Lista de eventos
@@ -232,55 +271,173 @@
         </span>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-100">
+    @if($eventos->isEmpty())
+        <div class="px-4 py-12 text-center sm:px-6 sm:py-16">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M7 3v4M17 3v4M3 10h18"/>
+                </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Nenhum evento encontrado</p>
+            <p class="mt-2 text-xs text-slate-500">Ajuste os filtros para encontrar outros eventos.</p>
+        </div>
+    @else
+
+    {{-- Celulares e tablets: todos os campos visíveis, em cartões sem rolagem lateral. --}}
+    <ul class="adtc-eventos-cards grid grid-cols-1 gap-3 bg-slate-50 p-3 sm:grid-cols-2 sm:p-4 xl:hidden">
+        @foreach($eventos as $evento)
+            <li class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4">
+                <div class="flex min-w-0 items-start gap-3">
+                    <div aria-hidden="true" class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                        <strong class="text-lg leading-none">{{ $evento->dt_evento->format('d') }}</strong>
+                        <span class="mt-1 text-[10px] font-semibold">{{ $evento->dt_evento->format('m/Y') }}</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="break-words text-sm font-bold leading-snug text-slate-900">
+                            {{ $evento->evento }}
+                        </h3>
+                        <p class="mt-1 break-words text-sm text-slate-600">{{ $evento->congregacao->nome }}</p>
+                    </div>
+                </div>
+
+                <dl class="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3">
+                    <div>
+                        <dt class="text-xs font-semibold text-slate-500">Data</dt>
+                        <dd class="mt-1 text-sm font-semibold tabular-nums text-slate-700">
+                            <time datetime="{{ $evento->dt_evento->format('Y-m-d') }}">{{ $evento->dt_evento->format('d/m/Y') }}</time>
+                        </dd>
+                    </div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-3">
+                        <div class="min-w-0">
+                            <dt class="text-xs font-semibold text-slate-500">Tipo</dt>
+                            <dd class="mt-1">
+                                @if($evento->tipo?->value === 'campo')
+                                    <span class="inline-block max-w-full break-words rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Campo</span>
+                                @else
+                                    <span class="inline-block max-w-full break-words rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">Congregação</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="min-w-0">
+                            <dt class="text-xs font-semibold text-slate-500">Situação</dt>
+                            <dd class="mt-1">
+                                <span class="inline-block max-w-full break-words rounded-full px-3 py-1 text-xs font-semibold {{ $evento->situacao->cor() }}">
+                                    {{ $evento->situacao->label() }}
+                                </span>
+                            </dd>
+                        </div>
+                    </div>
+                    @if($evento->anotacoes)
+                        <div class="min-w-0">
+                            <dt class="text-xs font-semibold text-slate-500">Anotações</dt>
+                            <dd class="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-slate-600">{{ $evento->anotacoes }}</dd>
+                        </div>
+                    @endif
+                </dl>
+
+                @if(auth()->user()->can('update', $evento) || auth()->user()->can('delete', $evento))
+                    <div class="mt-auto">
+                        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                        @can('update', $evento)
+                            <a
+                                href="{{ route('eventos.edit', $evento) }}"
+                                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                                title="Editar evento"
+                            >
+                                <svg class="h-3.5 w-3.5"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="M12 20h9"/>
+                                    <path d="m16 4 4 4-11 11-4 1 1-4L17 5a2.12 2.12 0 0 1 3 3"/>
+                                </svg>
+                                Editar
+                            </a>
+                        @endcan
+
+                        @can('delete', $evento)
+                            <form
+                                action="{{ route('eventos.destroy', $evento) }}"
+                                method="POST"
+                                onsubmit="return confirm('Tem certeza que deseja excluir este evento?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button
+                                    type="submit"
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                    title="Excluir evento"
+                                >
+                                    <svg class="h-3.5 w-3.5"
+                                         viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>
+                                    </svg>
+                                    Excluir
+                                </button>
+                            </form>
+                        @endcan
+                        </div>
+                    </div>
+                @endif
+            </li>
+        @endforeach
+    </ul>
+
+    <div class="adtc-eventos-table hidden max-w-full overflow-x-auto xl:block">
+        <table aria-label="Lista de eventos" class="w-full min-w-[880px] table-fixed divide-y divide-slate-100">
             <thead class="bg-slate-50">
                 <tr>
                     <th scope="col"
-                        class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[24%] px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
                         Evento
                     </th>
 
                     {{-- ✅ NOVA COLUNA: Tipo --}}
                     <th scope="col"
-                        class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[13%] px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
                         Tipo
                     </th>
 
                     <th scope="col"
-                        class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[17%] px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
                         Congregação
                     </th>
 
                     <th scope="col"
-                        class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[15%] px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
                         Data
                     </th>
 
                     <th scope="col"
-                        class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[14%] px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
                         Situação
                     </th>
 
                     <th scope="col"
-                        class="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
+                        class="w-[17%] px-3 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
                         Ações
                     </th>
                 </tr>
             </thead>
 
             <tbody class="divide-y divide-slate-100 bg-white">
-                @forelse($eventos as $evento)
+                @foreach($eventos as $evento)
                     <tr class="transition-colors hover:bg-slate-50">
 
                         {{-- Evento --}}
-                        <td class="max-w-sm px-6 py-4">
-                            <div class="font-semibold text-slate-800">
+                        <td class="px-3 py-4">
+                            <div class="break-words font-semibold text-slate-800">
                                 {{ $evento->evento }}
                             </div>
 
                             @if($evento->anotacoes)
-                                <p class="mt-1 max-w-xs truncate text-xs text-slate-500"
+                                <p class="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-slate-500"
                                    title="{{ $evento->anotacoes }}">
                                     {{ $evento->anotacoes }}
                                 </p>
@@ -288,28 +445,28 @@
                         </td>
 
                         {{-- ✅ NOVA COLUNA: Dados do Tipo --}}
-                        <td class="whitespace-nowrap px-6 py-4">
+                        <td class="px-3 py-4">
                             @if($evento->tipo?->value === 'campo')
-                                <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                <span class="inline-block max-w-full break-words rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
                                     Campo
                                 </span>
                             @else
-                                <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                                <span class="inline-block max-w-full break-words rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
                                     Congregação
                                 </span>
                             @endif
                         </td>
 
                         {{-- Congregação --}}
-                        <td class="px-6 py-4">
-                            <span class="text-sm font-medium text-slate-600">
+                        <td class="px-3 py-4">
+                            <span class="break-words text-sm font-medium text-slate-600">
                                 {{ $evento->congregacao->nome }}
                             </span>
                         </td>
 
                         {{-- Data --}}
-                        <td class="whitespace-nowrap px-6 py-4">
-                            <span class="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
+                        <td class="px-3 py-4">
+                            <span class="inline-flex flex-wrap items-center gap-1.5 text-sm font-medium tabular-nums text-slate-600">
                                 <svg class="h-4 w-4 text-slate-400"
                                      viewBox="0 0 24 24"
                                      fill="none" stroke="currentColor"
@@ -318,25 +475,25 @@
                                     <path d="M7 3v4M17 3v4M3 10h18"/>
                                 </svg>
 
-                                {{ $evento->dt_evento->format('d/m/Y') }}
+                                <time class="whitespace-nowrap" datetime="{{ $evento->dt_evento->format('Y-m-d') }}">{{ $evento->dt_evento->format('d/m/Y') }}</time>
                             </span>
                         </td>
 
                         {{-- Situação --}}
-                        <td class="whitespace-nowrap px-6 py-4">
-                            <span class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold {{ $evento->situacao->cor() }}">
+                        <td class="px-3 py-4">
+                            <span class="inline-block max-w-full break-words rounded-full px-3 py-1.5 text-xs font-semibold {{ $evento->situacao->cor() }}">
                                 {{ $evento->situacao->label() }}
                             </span>
                         </td>
 
                         {{-- Ações --}}
-                        <td class="whitespace-nowrap px-6 py-4 text-right">
-                            <div class="flex items-center justify-end gap-2">
+                        <td class="px-3 py-4 text-right">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
 
                                 @can('update', $evento)
                                     <a
                                         href="{{ route('eventos.edit', $evento) }}"
-                                        class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                                         title="Editar evento"
                                     >
                                         <svg class="h-3.5 w-3.5"
@@ -362,7 +519,7 @@
 
                                         <button
                                             type="submit"
-                                            class="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                            class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                                             title="Excluir evento"
                                         >
                                             <svg class="h-3.5 w-3.5"
@@ -380,41 +537,22 @@
                             </div>
                         </td>
                     </tr>
-                @empty
-                    {{-- ✅ Atualizado de colspan="5" para colspan="6" por causa da nova coluna --}}
-                    <tr>
-                        <td colspan="6" class="px-6 py-16 text-center">
-                            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                                <svg class="h-7 w-7"
-                                     viewBox="0 0 24 24"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.5" stroke-linecap="round">
-                                    <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                    <path d="M7 3v4M17 3v4M3 10h18"/>
-                                </svg>
-                            </div>
-
-                            <p class="text-sm font-bold text-slate-700">
-                                Nenhum evento encontrado
-                            </p>
-
-                            <p class="mt-2 text-xs text-slate-400">
-                                Ajuste os filtros para encontrar outros eventos.
-                            </p>
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
     </div>
 
+    @endif
+
     {{-- Paginação --}}
     @if($eventos->hasPages())
-        <div class="border-t border-slate-100 px-6 py-5">
+        <div class="border-t border-slate-100 px-3 py-4 sm:px-6 sm:py-5">
             {{ $eventos->links() }}
         </div>
     @endif
 
 </section>
+
+</div>
 
 @endsection

@@ -395,7 +395,7 @@
                     </h2>
 
                     <p class="mt-1 text-xs text-slate-500">
-                        Opcional. Um vídeo curto (MP4 ou WebM, até 30 MB).
+                        Opcional. Envie um vídeo curto de até 5 MB.
                     </p>
                 </div>
             </div>
@@ -437,9 +437,10 @@
                     id="video"
                     type="file"
                     name="video"
-                    accept="video/mp4,video/webm"
+                    accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
+                    data-max-bytes="5242880"
                     aria-invalid="{{ $errors->has('video') ? 'true' : 'false' }}"
-                    @error('video') aria-describedby="erro-video" @enderror
+                    aria-describedby="video-ajuda video-feedback{{ $errors->has('video') ? ' erro-video' : '' }}"
                     class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100
                         @error('video') border-red-300 @enderror"
                 >
@@ -450,9 +451,15 @@
                     </p>
                 @enderror
 
-                <p class="mt-2 text-xs text-slate-400">
-                    MP4 (H.264) ou WebM, até 30 MB. Recomendado: 720p, até 60 segundos.
+                <p id="video-ajuda" class="mt-2 text-xs text-slate-500">
+                    Limite: 5 MB. Recomendado: MP4 (H.264), 360p ou 480p, 24 fps; de 2 a 5 MB.
+                    Também são aceitos WebM e MOV.
                 </p>
+                <p id="video-feedback" class="mt-2 text-sm font-medium" role="status" aria-live="polite"></p>
+                <button id="video-limpar" type="button" hidden
+                        class="mt-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">
+                    Limpar seleção de vídeo
+                </button>
             </div>
         </div>
     </section>
@@ -480,5 +487,41 @@
     </div>
 
 </form>
+
+<script>
+(() => {
+    const input = document.getElementById('video');
+    const feedback = document.getElementById('video-feedback');
+    const clear = document.getElementById('video-limpar');
+    if (!input || !feedback || !clear) return;
+    const max = Number(input.dataset.maxBytes);
+    const checkVideo = () => {
+        const file = input.files[0];
+        const tooLarge = Boolean(file && file.size > max);
+        const size = file ? new Intl.NumberFormat('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(file.size / 1048576) : '';
+        const error = tooLarge ? 'O vídeo tem ' + size + ' MB e ultrapassa o limite de 5 MB. Escolha um arquivo menor ou limpe a seleção.' : '';
+        input.setCustomValidity(error);
+        input.setAttribute('aria-invalid', String(tooLarge));
+        feedback.textContent = error || (file ? 'Tamanho: ' + size + ' MB. Dentro do limite permitido.' : '');
+        feedback.style.color = tooLarge ? '#b91c1c' : '#166534';
+        clear.hidden = !file;
+        return !tooLarge;
+    };
+    input.addEventListener('change', checkVideo);
+    clear.addEventListener('click', () => {
+        input.value = '';
+        checkVideo();
+        input.focus();
+    });
+    input.form.addEventListener('submit', event => {
+        if (!checkVideo()) {
+            event.preventDefault();
+            input.reportValidity();
+        }
+    });
+})();
+</script>
 
 @endsection
